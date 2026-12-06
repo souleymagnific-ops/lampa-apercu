@@ -20,8 +20,8 @@ html.day{color-scheme:light;--bg:#F2F1EE;--glass:rgba(255,255,255,.92);--card:rg
   --red:#E02D22;--orange:#E07800;--yellow:#C9A100;--green:#1E9E45;--blue:#1C7ED6;--sheet:#FFFFFF}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden}
-/* Écran entier, barre d'accueil de l'iPhone comprise (sinon une bande vide reste en bas dans l'appli installée). */
-body{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;--nb:calc(env(safe-area-inset-bottom) * .6 + 6px);background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif}
+/* La page occupe exactement la zone visible (jamais plus : ce qui dépasse serait caché). */
+body{position:fixed;inset:0;--nb:calc(env(safe-area-inset-bottom) * .6 + 6px);background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif}
 button,input,select{font:inherit;color:inherit;border:0;background:none}button{cursor:pointer}
 .press{transition:transform .12s}.press:active{transform:scale(.96)}
 .g{background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 6px 22px var(--shadow)}
@@ -102,6 +102,7 @@ html.calm *{transition:none!important;animation:none!important}
   <div class="sec"><span>À propos</span></div>
   <div class="list"><div class="row"><span class="nm">Données de démonstration<small id="dstate">Coupures simulées pour montrer l’appli</small></span><button class="tog" id="tdemo"></button></div>
     <div class="row"><span class="nm">Comment Lampa décide<small>Une coupure est « confirmée » quand 3 téléphones différents la signalent en 30 min, ou par annonce officielle. Elle est terminée quand 2 téléphones signalent le retour.</small></span></div>
+    <div class="row"><span class="nm">Ouverture<small id="openmode"></small></span></div>
     <div class="row"><span class="nm">Crédits<small>Carte © Mapbox © OpenStreetMap · quartiers OpenStreetMap</small></span></div></div>
 </section>
 <nav id="nav" class="g"><button class="on" data-v="carte"><b>🗺️</b>Carte</button><button data-v="alertes"><b>🔔</b>Alertes</button><button data-v="bilan"><b>📊</b>Bilan</button><button data-v="reglages"><b>⚙️</b>Réglages</button></nav>
@@ -424,6 +425,7 @@ for (const [id, k] of [['tlite', 'lite'], ['tbig', 'big'], ['tcalm', 'calm']]) $
 function setCity(c) { S.city = c; save(); city = CITIES[c]; QS = Q[c]; selQ = null; $('#cityn').textContent = city.name; document.title = 'Lampa · ' + city.name; loadLive().then(() => { refreshMap(); render(); fillSettings(); }); refreshMap(); render(); fillSettings(); map.flyTo({ center: city.center, zoom: city.zoom, duration: 1400 }); setH(snaps()[0]); }
 
 /* ---- Démarrage ---- */
+$('#openmode').textContent = (navigator.standalone || matchMedia('(display-mode: standalone)').matches ? 'Appli installée' : 'Dans Safari') + ' · écran ' + innerWidth + '×' + innerHeight + ' / ' + screen.width + '×' + screen.height;
 $('#cityn').textContent = city.name; document.title = 'Lampa · ' + city.name;
 demo(); render(); fillSettings(); setMode(S.mode); setH(snaps()[0], false);
 loadLive().then(() => { refreshMap(); render(); fillSettings(); });
